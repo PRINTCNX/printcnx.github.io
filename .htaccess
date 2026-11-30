@@ -1,0 +1,98 @@
+# ==============================================================================
+# The Printing Connection (www.printcnx.com) — cPanel Apache Configuration
+# ==============================================================================
+
+Options -Indexes
+DirectoryIndex index.html
+ErrorDocument 404 /404.html
+
+# ── Canonical HTTPS + www + Legacy WordPress 301 Redirects ────────────────────
+<IfModule mod_rewrite.c>
+  RewriteEngine On
+
+  # 1. Force HTTPS + www.printcnx.com (only on live printcnx.com domain)
+  RewriteCond %{HTTP_HOST} ^printcnx\.com$ [NC,OR]
+  RewriteCond %{HTTPS} !=on
+  RewriteCond %{HTTP_HOST} ^(www\.)?printcnx\.com$ [NC]
+  RewriteRule ^ https://www.printcnx.com%{REQUEST_URI} [R=301,L]
+
+  # 2. Legacy WordPress sitemaps -> Astro sitemap
+  RewriteRule ^(sitemap|page-sitemap|post-sitemap|sitemap-misc|wp-sitemap)\.xml$ /sitemap-index.xml [R=301,L,NC]
+  RewriteRule ^reviews/?$ /review/ [R=301,L,NC]
+
+  # 3. VIP Client Portals (preserve old direct bookmarks)
+  RewriteRule ^fourseasons/?$ /portals/fourseasons/ [R=301,L,NC]
+  RewriteRule ^hilton/?$ /portals/hilton/ [R=301,L,NC]
+  RewriteRule ^rosewood/?$ /portals/rosewood/ [R=301,L,NC]
+  RewriteRule ^cinemaconpc/?$ /cinemacon2026/ [R=301,L,NC]
+
+  # 4. Customer Service & Core Pages
+  RewriteRule ^customer_service/send-a-file/?$ /upload/ [R=301,L,NC]
+  RewriteRule ^customer_service/request-quote/?$ /quote/ [R=301,L,NC]
+  RewriteRule ^customer_service/place-a-new-order/?$ /order/ [R=301,L,NC]
+  RewriteRule ^customer_service/?$ /about/contact/ [R=301,L,NC]
+  RewriteRule ^products-and-services/?$ /products/ [R=301,L,NC]
+  RewriteRule ^about-us/contact-us/?$ /about/contact/ [R=301,L,NC]
+  RewriteRule ^about-us/mission-statement/?$ /about/mission/ [R=301,L,NC]
+  RewriteRule ^about-us/employment-oppertunities/?$ /about/contact/ [R=301,L,NC]
+  RewriteRule ^about-us/?$ /about/ [R=301,L,NC]
+
+  # 5. Services, Industries & Promotional Legacy Slugs
+  RewriteRule ^brochure/?$ /services/brochures/ [R=301,L,NC]
+  RewriteRule ^real_estate/?$ /industries/real-estate/ [R=301,L,NC]
+  RewriteRule ^restaurant/?$ /industries/restaurant/ [R=301,L,NC]
+  RewriteRule ^promotional/food-beverage/?$ /promotional/ [R=301,L,NC]
+  RewriteRule ^mpc/?$ /products/ [R=301,L,NC]
+
+  # 6. Legacy /resources-and-support/... Hierarchy (specific paths before catch-all)
+  RewriteRule ^resources-and-support/f-a-q/?$ /resources/faq/ [R=301,L,NC]
+  RewriteRule ^resources-and-support/index-of-terms/?$ /resources/index-of-terms/ [R=301,L,NC]
+  RewriteRule ^resources-and-support/software-drivers/printer-drivers/?$ /resources/software-drivers/ [R=301,L,NC]
+  RewriteRule ^resources-and-support/software-drivers/file-compression/?$ /resources/how-to/file-compression/ [R=301,L,NC]
+  RewriteRule ^resources-and-support/software-drivers/internet-software/?$ /resources/software-drivers/ [R=301,L,NC]
+  RewriteRule ^resources-and-support/software-drivers/fonts-typography/?$ /resources/how-to/fonts/ [R=301,L,NC]
+  RewriteRule ^resources-and-support/software-drivers/?$ /resources/software-drivers/ [R=301,L,NC]
+  RewriteRule ^resources-and-support/software-review/?$ /resources/software-review/ [R=301,L,NC]
+  RewriteRule ^resources-and-support/tips-on-paper-selection-2/?$ /resources/paper-selection/ [R=301,L,NC]
+  RewriteRule ^resources-and-support/how-to-articles/how-to-use-fonts/?$ /resources/how-to/fonts/ [R=301,L,NC]
+  RewriteRule ^resources-and-support/how-to-articles/quick-guide-to-file-compression/?$ /resources/how-to/file-compression/ [R=301,L,NC]
+  RewriteRule ^resources-and-support/how-to-articles/scanning-for-different-media/?$ /resources/how-to/scanning/ [R=301,L,NC]
+  RewriteRule ^resources-and-support/how-to-articles/?$ /resources/how-to/ [R=301,L,NC]
+  RewriteRule ^resources-and-support/addiational-resources/writing-effective-e-mail-copy/?$ /resources/articles/email-copy/ [R=301,L,NC]
+  RewriteRule ^resources-and-support/addiational-resources/developting-an-effective-brochure/?$ /resources/articles/effective-brochure/ [R=301,L,NC]
+  RewriteRule ^resources-and-support/addiational-resources/know-your-pdf-2/?$ /resources/articles/know-your-pdf/ [R=301,L,NC]
+  RewriteRule ^resources-and-support/addiational-resources/raster-images-vs-vector-graphics/?$ /resources/articles/raster-vs-vector/ [R=301,L,NC]
+  RewriteRule ^resources-and-support/addiational-resources/?$ /resources/articles/ [R=301,L,NC]
+  RewriteRule ^resources-and-support/?$ /resources/ [R=301,L,NC]
+</IfModule>
+
+# ── Security Headers ──────────────────────────────────────────────────────────
+<IfModule mod_headers.c>
+  Header always set X-Content-Type-Options "nosniff"
+  Header always set X-Frame-Options "SAMEORIGIN"
+  Header always set Referrer-Policy "strict-origin-when-cross-origin"
+  Header always set Permissions-Policy "camera=(), microphone=(), geolocation=()"
+</IfModule>
+
+# ── Gzip Compression ──────────────────────────────────────────────────────────
+<IfModule mod_deflate.c>
+  AddOutputFilterByType DEFLATE text/html text/plain text/xml text/css text/javascript application/javascript application/json application/xml image/svg+xml application/manifest+json
+</IfModule>
+
+# ── Browser Caching ───────────────────────────────────────────────────────────
+<IfModule mod_expires.c>
+  ExpiresActive On
+  ExpiresDefault "access plus 1 hour"
+  ExpiresByType text/html "access plus 1 hour"
+  ExpiresByType application/xml "access plus 1 hour"
+  ExpiresByType application/manifest+json "access plus 1 day"
+  ExpiresByType text/css "access plus 1 year"
+  ExpiresByType text/javascript "access plus 1 year"
+  ExpiresByType application/javascript "access plus 1 year"
+  ExpiresByType image/webp "access plus 1 year"
+  ExpiresByType image/jpeg "access plus 1 year"
+  ExpiresByType image/png "access plus 1 year"
+  ExpiresByType image/svg+xml "access plus 1 year"
+  ExpiresByType video/mp4 "access plus 1 year"
+  ExpiresByType font/woff2 "access plus 1 year"
+</IfModule>
