@@ -1,0 +1,17 @@
+# Block directory browsing and direct HTTP access to form logs, configs, caches, and uploaded client files
+Options -Indexes
+
+<FilesMatch "^(reviews-config(\.example)?\.php|reviews-cache\.json)$|\.(log|txt|bak)$">
+  <IfModule mod_authz_core.c>
+    Require all denied
+  </IfModule>
+  <IfModule !mod_authz_core.c>
+    Order allow,deny
+    Deny from all
+  </IfModule>
+</FilesMatch>
+
+<IfModule mod_rewrite.c>
+  RewriteEngine On
+  RewriteRule ^uploads/ - [F,L]
+</IfModule>
